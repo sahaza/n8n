@@ -3,7 +3,7 @@ import { escapeHtml } from './workflows.js';
 import { Canvas } from './builder/canvas.js';
 import { renderPalette } from './builder/palette.js';
 import { renderInspector } from './builder/inspector.js';
-import { renderJsonView, serialize } from './builder/jsonEditor.js';
+import { renderJsonView } from './builder/jsonEditor.js';
 
 const DEFAULT_PARAMS = {
   'n8n-nodes-base.webhook': () => ({ path: '', httpMethod: 'GET', responseMode: 'onReceived' }),

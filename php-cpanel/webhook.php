@@ -8,7 +8,6 @@ if (!file_exists($root . '/config.php')) {
 }
 require $root . '/config.php';
 require $root . '/includes/db.php';
-require $root . '/includes/cron_expr.php';
 require $root . '/engine/runner.php';
 
 header('Content-Type: application/json');

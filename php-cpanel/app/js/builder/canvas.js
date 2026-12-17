@@ -210,5 +210,3 @@ export class Canvas {
     this.hooks.onChange();
   }
 }
-
-export { NODE_W, NODE_H };
