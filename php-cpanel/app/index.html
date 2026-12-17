@@ -4,16 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Automate</title>
+<link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-<h1>Automate</h1>
-<p id="status">Loading...</p>
-<script>
-fetch('../api.php?route=ping').then(r => r.json()).then(d => {
-  document.getElementById('status').textContent = d.ok ? 'API connected.' : 'API error.';
-}).catch(() => {
-  document.getElementById('status').textContent = 'API unreachable.';
-});
-</script>
+<nav id="nav" class="hidden">
+  <span class="brand">Automate</span>
+  <a href="#/workflows">Workflows</a>
+  <span class="spacer"></span>
+  <span id="nav-user"></span>
+  <button id="btn-logout" type="button">Log out</button>
+</nav>
+<main id="app"><p>Loading...</p></main>
+<script type="module" src="js/main.js"></script>
 </body>
 </html>

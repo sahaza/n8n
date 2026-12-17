@@ -23,7 +23,15 @@ cPanel shared hosting. No Node.js, Redis, Docker or build step required at runti
 - `cron.php` — scheduled execution poller, CLI only (called by the cPanel cron)
 - `includes/` — db (PDO), auth (sessions), crypto (AES-256-CBC credentials), cron_expr (5-field cron parser)
 - `engine/` — execution engine: `runner.php` (topological graph walk), `expressions.php` (`{{ }}` expressions: `$json`, `$node["Name"].json`, `$now`, `$workflow`, `$execution`, `=expr`), `nodes/` (one executor class per node type: Set, If, HTTP Request, Code (disabled unless `code_node_enabled=1`), Webhook, Schedule, Manual triggers)
-- `app/` — static frontend (vanilla JS SPA: visual canvas builder with JSON toggle)
+- `app/` — static frontend, vanilla JS ES modules, no build step:
+  - `index.html` + `css/app.css` — SPA shell and styles
+  - `js/main.js` — hash router (`#/workflows`, `#/workflow/:id`, `#/executions/:id`, `#/execution/:id`)
+  - `js/api.js`, `js/auth.js`, `js/workflows.js`, `js/executions.js` — API client, login, workflow list, execution history
+  - `js/builder.js` — builder view (save / run / activate / JSON toggle)
+  - `js/builder/canvas.js` — SVG canvas: nodes, drag&drop, bezier connections, pan/zoom, port-to-port wiring
+  - `js/builder/palette.js` — searchable node palette fed by `nodes-catalog.json`
+  - `js/builder/inspector.js` — node parameter editor (generic key/value with `{{ }}` expression support)
+  - `js/builder/jsonEditor.js` — bidirectional JSON toggle (n8n workflow format)
 - `app/js/nodes-catalog.json` — node catalog extracted from the n8n codebase
 - `tools/extract-node-catalog.mjs` — regenerates the node catalog from `packages/nodes-base`
 
