@@ -18,13 +18,20 @@ cPanel shared hosting. No Node.js, Redis, Docker or build step required at runti
 
 - `install.php` — web installer (creates schema, generates `config.php`, creates the admin user)
 - `schema.sql` — MySQL schema (workflows, executions, execution_data, credentials, webhooks, schedules, users, settings, audit_log)
-- `api.php` — REST entry point (`api.php?route=...`)
-- `webhook.php` — incoming webhook receiver
-- `cron.php` — scheduled execution poller (called by the cPanel cron)
-- `includes/` — db (PDO), auth (sessions), crypto (AES-256-CBC credentials)
+- `api.php` — REST entry point (`api.php?route=...`): auth, workflows CRUD, manual run, execution history
+- `webhook.php` — incoming webhook receiver (`webhook.php?path=<path>`, optional `X-Webhook-Secret` header)
+- `cron.php` — scheduled execution poller, CLI only (called by the cPanel cron)
+- `includes/` — db (PDO), auth (sessions), crypto (AES-256-CBC credentials), cron_expr (5-field cron parser)
+- `engine/` — execution engine: `runner.php` (topological graph walk), `expressions.php` (`{{ }}` expressions: `$json`, `$node["Name"].json`, `$now`, `$workflow`, `$execution`, `=expr`), `nodes/` (one executor class per node type: Set, If, HTTP Request, Code (disabled unless `code_node_enabled=1`), Webhook, Schedule, Manual triggers)
 - `app/` — static frontend (vanilla JS SPA: visual canvas builder with JSON toggle)
 - `app/js/nodes-catalog.json` — node catalog extracted from the n8n codebase
 - `tools/extract-node-catalog.mjs` — regenerates the node catalog from `packages/nodes-base`
+
+## API routes
+
+- `api.php?route=ping` / `login` / `logout` / `me`
+- `api.php?route=workflows` (list), `workflow.get&id=`, `workflow.save` (POST), `workflow.delete&id=`, `workflow.run` (POST `{id}`)
+- `api.php?route=executions&workflow_id=`, `execution&id=`
 
 ## Regenerating the node catalog
 
