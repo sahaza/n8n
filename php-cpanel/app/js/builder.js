@@ -11,8 +11,13 @@ const DEFAULT_PARAMS = {
   'n8n-nodes-base.manualTrigger': () => ({}),
   'n8n-nodes-base.set': () => ({ mode: 'manual', values: { values: [] }, options: {} }),
   'n8n-nodes-base.if': () => ({ conditions: { options: { combineOperation: 'AND' }, conditions: [] } }),
-  'n8n-nodes-base.httpRequest': () => ({ method: 'GET', url: '', options: {} }),
+  'n8n-nodes-base.httpRequest': () => ({ method: 'GET', url: '', options: {}, credentialId: '' }),
   'n8n-nodes-base.code': () => ({ mode: 'runOnceForAllItems', code: '' }),
+  'n8n-nodes-base.switch': () => ({ mode: 'rules', rules: { rules: [], options: { fallbackOutput: 'none' } } }),
+  'n8n-nodes-base.mysql': () => ({ operation: 'executeQuery', query: '', table: '', credentialId: '' }),
+  'n8n-nodes-base.emailSend': () => ({ from: '', to: '', subject: '', text: '', credentialId: '' }),
+  'n8n-nodes-base.noOp': () => ({}),
+  'n8n-nodes-base.merge': () => ({ mode: 'append' }),
 };
 
 function uid() {

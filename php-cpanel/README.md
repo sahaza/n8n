@@ -22,7 +22,8 @@ cPanel shared hosting. No Node.js, Redis, Docker or build step required at runti
 - `webhook.php` — incoming webhook receiver (`webhook.php?path=<path>`, optional `X-Webhook-Secret` header)
 - `cron.php` — scheduled execution poller, CLI only (called by the cPanel cron)
 - `includes/` — db (PDO), auth (sessions), crypto (AES-256-CBC credentials), cron_expr (5-field cron parser)
-- `engine/` — execution engine: `runner.php` (topological graph walk), `expressions.php` (`{{ }}` expressions: `$json`, `$node["Name"].json`, `$now`, `$workflow`, `$execution`, `=expr`), `nodes/` (one executor class per node type: Set, If, HTTP Request, Code (disabled unless `code_node_enabled=1`), Webhook, Schedule, Manual triggers)
+- `engine/` — execution engine: `runner.php` (topological graph walk), `expressions.php` (`{{ }}` expressions: `$json`, `$node["Name"].json`, `$now`, `$workflow`, `$execution`, `=expr`), `nodes/` (one executor class per node type: Set, If, Switch, HTTP Request with encrypted credentials, MySQL, Email via SMTP, Code (disabled unless `code_node_enabled=1`), NoOp, Merge, Webhook, Schedule, Manual triggers)
+- `tools/` — maintenance scripts, blocked over HTTP by `.htaccess`; `test-engine.php` runs the engine test suite from the CLI: `php tools/test-engine.php`
 - `app/` — static frontend, vanilla JS ES modules, no build step:
   - `index.html` + `css/app.css` — SPA shell and styles
   - `js/main.js` — hash router (`#/workflows`, `#/workflow/:id`, `#/executions/:id`, `#/execution/:id`)
@@ -40,6 +41,23 @@ cPanel shared hosting. No Node.js, Redis, Docker or build step required at runti
 - `api.php?route=ping` / `login` / `logout` / `me`
 - `api.php?route=workflows` (list), `workflow.get&id=`, `workflow.save` (POST), `workflow.delete&id=`, `workflow.run` (POST `{id}`)
 - `api.php?route=executions&workflow_id=`, `execution&id=`
+- `api.php?route=credentials`, `credential.save` (POST `{id?, name, type, data}`), `credential.delete&id=` — credential values are stored AES-256-CBC encrypted and never returned by the API
+
+## Credential types
+
+- `httpBasicAuth` (`user`, `password`) and `httpHeaderAuth` (`headerName`, `headerValue`) — used by the HTTP Request node via its `credentialId` parameter
+- `smtp` (`host`, `port`, `secure`: `none|tls|ssl`, `user`, `password`) — used by the Email node
+- `mysql` (`host`, `port`, `database`, `user`, `password`) — used by the MySQL node
+
+## Engine test suite
+
+On the server, from the app directory:
+
+```sh
+php tools/test-engine.php
+```
+
+Covers the expression evaluator, the cron parser, credential encryption round-trip, and an end-to-end workflow run (Manual → Set → If → branches) including the error path for unknown node types.
 
 ## Regenerating the node catalog
 

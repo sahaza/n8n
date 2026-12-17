@@ -164,6 +164,42 @@ switch ($route) {
         $d->execute([$exec['id']]);
         respond(['execution' => $exec, 'nodes' => $d->fetchAll()]);
 
+    case 'credentials':
+        require_login();
+        $rows = db()->query('SELECT id, name, type, created_at, updated_at FROM credentials ORDER BY name')->fetchAll();
+        respond(['credentials' => $rows]);
+
+    case 'credential.save':
+        $user = require_login();
+        if ($method !== 'POST') {
+            respond(['error' => 'Method not allowed'], 405);
+        }
+        $name = trim($body['name'] ?? '');
+        $type = trim($body['type'] ?? '');
+        $data = $body['data'] ?? null;
+        if ($name === '' || $type === '' || !is_array($data)) {
+            respond(['error' => 'name, type and data (object) are required'], 422);
+        }
+        $encrypted = encrypt_data(json_encode($data));
+        $id = (int) ($body['id'] ?? 0);
+        if ($id > 0) {
+            $stmt = db()->prepare('UPDATE credentials SET name=?, type=?, data=?, updated_at=NOW() WHERE id=?');
+            $stmt->execute([$name, $type, $encrypted, $id]);
+        } else {
+            $stmt = db()->prepare('INSERT INTO credentials (name, type, data) VALUES (?,?,?)');
+            $stmt->execute([$name, $type, $encrypted]);
+            $id = (int) db()->lastInsertId();
+        }
+        audit((int) $user['id'], 'credential.save', 'credential', (string) $id, ['name' => $name, 'type' => $type]);
+        respond(['ok' => true, 'id' => $id]);
+
+    case 'credential.delete':
+        $user = require_login();
+        $stmt = db()->prepare('DELETE FROM credentials WHERE id = ?');
+        $stmt->execute([(int) ($_GET['id'] ?? 0)]);
+        audit((int) $user['id'], 'credential.delete', 'credential', (string) ($_GET['id'] ?? 0));
+        respond(['ok' => true]);
+
     default:
         respond(['error' => 'Unknown route'], 404);
 }

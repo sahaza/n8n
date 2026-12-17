@@ -32,6 +32,22 @@ class HttpRequestNode
                 $headers[] = $h['name'] . ': ' . ($h['value'] ?? '');
             }
 
+            $credId = $p['credentialId'] ?? null;
+            if ($credId) {
+                $stmt = db()->prepare('SELECT type, data FROM credentials WHERE id = ?');
+                $stmt->execute([(int) $credId]);
+                $credRow = $stmt->fetch();
+                if (!$credRow) {
+                    throw new RuntimeException("Credential #$credId not found");
+                }
+                $cred = json_decode(decrypt_data($credRow['data']), true) ?: [];
+                if ($credRow['type'] === 'httpBasicAuth') {
+                    $headers[] = 'Authorization: Basic ' . base64_encode(($cred['user'] ?? '') . ':' . ($cred['password'] ?? ''));
+                } elseif ($credRow['type'] === 'httpHeaderAuth') {
+                    $headers[] = ($cred['headerName'] ?? 'X-API-Key') . ': ' . ($cred['headerValue'] ?? '');
+                }
+            }
+
             $body = null;
             if (in_array($method, ['POST', 'PUT', 'PATCH', 'DELETE'], true)) {
                 $bodyType = $options['bodyContentType'] ?? ($options['body']['type'] ?? null);

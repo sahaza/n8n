@@ -7,8 +7,13 @@ class Runner
     private const NODE_CLASSES = [
         'n8n-nodes-base.set' => 'SetNode',
         'n8n-nodes-base.if' => 'IfNode',
+        'n8n-nodes-base.switch' => 'SwitchNode',
         'n8n-nodes-base.httpRequest' => 'HttpRequestNode',
         'n8n-nodes-base.code' => 'CodeNode',
+        'n8n-nodes-base.mysql' => 'MysqlNode',
+        'n8n-nodes-base.emailSend' => 'EmailNode',
+        'n8n-nodes-base.noOp' => 'NoOpNode',
+        'n8n-nodes-base.merge' => 'MergeNode',
         'n8n-nodes-base.webhook' => 'WebhookNode',
         'n8n-nodes-base.scheduleTrigger' => 'ScheduleNode',
         'n8n-nodes-base.manualTrigger' => 'ManualTriggerNode',

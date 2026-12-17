@@ -3,6 +3,7 @@ import { showLogin, bindLogout } from './auth.js';
 import { showWorkflows } from './workflows.js';
 import { showBuilder } from './builder.js';
 import { showExecutions, showExecution } from './executions.js';
+import { showCredentials } from './credentials.js';
 
 const app = document.getElementById('app');
 const nav = document.getElementById('nav');
@@ -26,6 +27,8 @@ export async function route() {
       await showExecutions(app, parts[1]);
     } else if (parts[0] === 'execution' && parts[1]) {
       await showExecution(app, parts[1]);
+    } else if (parts[0] === 'credentials') {
+      await showCredentials(app);
     } else {
       await showWorkflows(app);
     }
