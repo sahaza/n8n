@@ -1,0 +1,99 @@
+CREATE TABLE IF NOT EXISTS users (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  email VARCHAR(190) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  role ENUM('admin','member') NOT NULL DEFAULT 'member',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS workflows (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(255) NOT NULL,
+  active TINYINT(1) NOT NULL DEFAULT 0,
+  nodes JSON NOT NULL,
+  connections JSON NOT NULL,
+  settings JSON NULL,
+  static_data JSON NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_active (active)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS executions (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  workflow_id INT UNSIGNED NOT NULL,
+  status ENUM('running','success','error','canceled','waiting') NOT NULL DEFAULT 'running',
+  mode ENUM('manual','webhook','schedule') NOT NULL DEFAULT 'manual',
+  started_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  finished_at DATETIME NULL,
+  data JSON NULL,
+  error TEXT NULL,
+  CONSTRAINT fk_exec_workflow FOREIGN KEY (workflow_id) REFERENCES workflows(id) ON DELETE CASCADE,
+  INDEX idx_workflow (workflow_id),
+  INDEX idx_status (status),
+  INDEX idx_started (started_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS execution_data (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  execution_id INT UNSIGNED NOT NULL,
+  node_name VARCHAR(255) NOT NULL,
+  run_index INT UNSIGNED NOT NULL DEFAULT 0,
+  json_in JSON NULL,
+  json_out JSON NULL,
+  status ENUM('running','success','error') NOT NULL DEFAULT 'running',
+  error TEXT NULL,
+  started_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  finished_at DATETIME NULL,
+  CONSTRAINT fk_execdata_exec FOREIGN KEY (execution_id) REFERENCES executions(id) ON DELETE CASCADE,
+  INDEX idx_execution (execution_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS credentials (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(255) NOT NULL,
+  type VARCHAR(190) NOT NULL,
+  data TEXT NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS webhooks (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  workflow_id INT UNSIGNED NOT NULL,
+  node_id VARCHAR(64) NOT NULL,
+  path VARCHAR(255) NOT NULL UNIQUE,
+  method VARCHAR(10) NOT NULL DEFAULT 'GET',
+  secret_hash VARCHAR(255) NULL,
+  active TINYINT(1) NOT NULL DEFAULT 1,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_webhook_workflow FOREIGN KEY (workflow_id) REFERENCES workflows(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS schedules (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  workflow_id INT UNSIGNED NOT NULL,
+  cron_expr VARCHAR(100) NOT NULL,
+  next_run DATETIME NULL,
+  last_run DATETIME NULL,
+  active TINYINT(1) NOT NULL DEFAULT 1,
+  CONSTRAINT fk_schedule_workflow FOREIGN KEY (workflow_id) REFERENCES workflows(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS settings (
+  `key` VARCHAR(100) PRIMARY KEY,
+  value TEXT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS audit_log (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id INT UNSIGNED NULL,
+  action VARCHAR(100) NOT NULL,
+  entity_type VARCHAR(100) NULL,
+  entity_id VARCHAR(64) NULL,
+  meta JSON NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_user (user_id),
+  INDEX idx_created (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

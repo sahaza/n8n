@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Automate</title>
+</head>
+<body>
+<h1>Automate</h1>
+<p id="status">Loading...</p>
+<script>
+fetch('../api.php?route=ping').then(r => r.json()).then(d => {
+  document.getElementById('status').textContent = d.ok ? 'API connected.' : 'API error.';
+}).catch(() => {
+  document.getElementById('status').textContent = 'API unreachable.';
+});
+</script>
+</body>
+</html>
